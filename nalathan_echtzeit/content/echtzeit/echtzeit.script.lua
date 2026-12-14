@@ -75,12 +75,31 @@ local function syncEngine(s, gameTime)
 	end
 end
 
+local function getDayMillis(s)
+	if s.active then
+		return math.floor(DAY_SECONDS * 1000 / (s.factor or 1) + 0.5)
+	end
+	return nil
+end
+
+local function publishDayMillis(s)
+	local ms = getDayMillis(s)
+	if s.dayMs ~= ms then
+		s.dayMs = ms
+		return true
+	end
+	return false
+end
+
 local function update(_userParams, state, _dt)
 	state:subscribeToEvent("EchtzeitSet")
 	state:subscribeToEvent("EchtzeitFactor")
 	state:subscribeToEvent("EchtzeitStop")
 
 	local s = state:get()
+	if s ~= nil and publishDayMillis(s) then
+		state:set(s)
+	end
 	if s == nil or not s.active then
 		return
 	end
@@ -119,6 +138,7 @@ local function handleEvent(_userParams, state, _src, id, name, param)
 		normalizeDate(s)
 		pauseCalendar()
 		api.cmd.sendCommand(api.cmd.makeScriptingSendEventCmd("", "GameTime", "SetMode", { mode = "Constant" }))
+		publishDayMillis(s)
 		state:set(s)
 	elseif name == "EchtzeitFactor" then
 		if s.active then
@@ -126,10 +146,12 @@ local function handleEvent(_userParams, state, _src, id, name, param)
 			normalizeDate(s)
 		end
 		s.factor = param.factor
+		publishDayMillis(s)
 		state:set(s)
 	elseif name == "EchtzeitStop" then
 		s.active = false
 		api.cmd.sendCommand(api.cmd.makeGameSetCalendarSpeedCmd(api.util.getDefaultDayDuration()))
+		publishDayMillis(s)
 		state:set(s)
 	end
 end

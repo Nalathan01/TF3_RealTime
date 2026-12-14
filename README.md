@@ -15,6 +15,10 @@ In Transport Fever 3 the vehicles move at a normal pace, but the calendar races 
 
 While real time is active the game calendar is paused and the mod advances the date itself at midnight. Because of that, durations in the finance window (for example loan terms) are shown in real time instead of calendar years. Loans themselves work normally.
 
+## For mod authors
+
+Other mods can read the current calendar day length from the game script state of `nalathan_echtzeit::/echtzeit/echtzeit.gs`: the field `dayMs` holds the simulation milliseconds per calendar day while real time is active, and is empty when the base game calendar runs. A calendar year is `dayMs * 365.25`. The economy year of the game (income, running costs, finance window per year) is not changed by this mod and stays `api.util.getDefaultYearDuration()`.
+
 ## Installation
 
 Copy the folder `nalathan_echtzeit` into your Transport Fever 3 local mods folder and activate "Real Time" when loading a savegame.
